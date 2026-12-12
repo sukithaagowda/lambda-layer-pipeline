@@ -1,0 +1,16 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      python: 3.12
+  build:
+    commands:
+      - mkdir -p python
+      - pip install -r requirements.txt -t python/ --platform manylinux2014_x86_64 --only-binary=:all:
+      - zip -r lambda-layer.zip python
+      - aws s3 cp lambda-layer.zip s3://$BUCKET_NAME/layers/lambda-layer.zip
+
+artifacts:
+  files:
+    - lambda-layer.zip
